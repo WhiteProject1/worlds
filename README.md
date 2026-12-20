@@ -1,3 +1,6 @@
+> **Modified build.** This copy of Worlds is not an upstream release: it is `4.6.0-simplesmp.1`, made by Simple Project to run on Paper 26.4.1.
+> See [`SIMPLESMP-NOTICE.md`](SIMPLESMP-NOTICE.md) for every change. Upstream: <https://github.com/TheNextLvl-net/worlds> (GPL-3.0-only).
+
 [![Banner](https://raw.githubusercontent.com/TheNextLvl-net/worlds/refs/heads/main/assets/banner.png)](https://thenextlvl.net/docs/worlds)
 
 <p align="center" style="text-align: center;">

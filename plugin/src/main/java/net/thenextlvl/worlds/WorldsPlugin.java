@@ -1,8 +1,6 @@
 package net.thenextlvl.worlds;
 
 import dev.faststats.ErrorTracker;
-import dev.faststats.FastStatsContext;
-import dev.faststats.bukkit.FastStatsBukkit;
 import dev.faststats.data.Metric;
 import io.papermc.paper.ServerBuildInfo;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
@@ -25,12 +23,10 @@ import net.thenextlvl.worlds.listener.PortalListener;
 import net.thenextlvl.worlds.listener.TeleportListener;
 import net.thenextlvl.worlds.listener.WorldListener;
 import net.thenextlvl.worlds.model.MessageMigrator;
-import net.thenextlvl.worlds.version.PluginVersionChecker;
 import net.thenextlvl.worlds.versions.PluginAccess;
 import net.thenextlvl.worlds.versions.VersionHandler;
 import net.thenextlvl.worlds.view.FoliaLevelView;
 import net.thenextlvl.worlds.view.PaperLevelView;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.PortalType;
 import org.bukkit.World;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -87,21 +83,13 @@ public final class WorldsPlugin extends JavaPlugin implements PluginAccess, Worl
             .resource("german.properties", Locale.GERMANY)
             .build();
 
-    private final PluginVersionChecker versionChecker = new PluginVersionChecker(this);
-    private final FastStatsContext context = FastStatsBukkit.builder(this)
-            .errorTrackerService(ERROR_TRACKER)
-            .metrics(factory -> factory
-                    .addMetric(addGeneratorChart())
-                    .addMetric(addWorldsChart())
-                    .addMetric(addDimensionsChart())
-                    .create())
-            .build();
-
-    private final Metrics metrics = new Metrics(this, 19652);
+    // SimpleSMP build: no update check against upstream's Modrinth project and no usage statistics (FastStats, bStats)
+    // are sent from this modified build, see META-INF/SIMPLESMP-NOTICE.txt
 
     public WorldsPlugin() {
         StaticBinder.getInstance(WorldsAccess.class.getClassLoader()).bind(WorldsAccess.class, this);
         getComponentLogger().info("Using implementation: {}", versionHandler.getClass().getName());
+        getComponentLogger().info("This is a MODIFIED build of Worlds ({}), not an upstream release: it adds Minecraft 26.4.1 and sends no usage statistics and makes no update check. See META-INF/SIMPLESMP-NOTICE.txt inside the jar.", getPluginMeta().getVersion());
         registerCommands();
     }
 
@@ -122,12 +110,10 @@ public final class WorldsPlugin extends JavaPlugin implements PluginAccess, Worl
     @Override
     public void onLoad() {
         createPresetsFolder();
-        versionChecker.checkVersion();
     }
 
     @Override
     public void onEnable() {
-        context.ready();
         worldOperationScheduler.load();
         worldOperationScheduler.runScheduledOperations();
         registerListeners();
@@ -135,8 +121,6 @@ public final class WorldsPlugin extends JavaPlugin implements PluginAccess, Worl
 
     @Override
     public void onDisable() {
-        context.shutdown();
-        metrics.shutdown();
     }
 
     public Path presetsFolder() {
